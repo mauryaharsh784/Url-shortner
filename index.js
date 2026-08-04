@@ -1,6 +1,8 @@
 const express = require("express");
 const path = require("path");
+const cookieParser=require('cookie-parser')
 const { connectToMongoDB } = require("./connect");
+const {restricToLoggedinUserOnly}=require("./middelware/auth")
 const URL = require("./model/url");
 
 const staticRoute = require("./routes/staticRouter");
@@ -30,9 +32,10 @@ app.set("views", path.resolve("./views"));
 // Middleware
 app.use(express.json());
 app.use(express.urlencoded({ extended: false }));
+app.use(cookieParser());
 
 // Routes
-app.use("/url", urlRoute);
+app.use("/url",restricToLoggedinUserOnly, urlRoute);
 app.use("/user", userRoute);
 app.use("/", staticRoute);
 

@@ -1,13 +1,8 @@
 
-const {v4:uuidv4} = require('uuid')
 const User = require("../model/user");
-const { setUser}=require('../service/auth')
+const { setUser } = require("../service/auth");
 
 async function handleUserSignup(req, res) {
-  console.log("========== BODY ==========");
-  console.log(req.body);
-  console.log("==========================");
-
   const { name, email, password } = req.body;
 
   await User.create({
@@ -16,25 +11,28 @@ async function handleUserSignup(req, res) {
     password,
   });
 
-  return res.render("home");
+  return res.redirect("/login");
 }
+
 async function handleUserLogin(req, res) {
+  const { email, password } = req.body;
 
-  const {  email, password } = req.body;
+  const user = await User.findOne({ email, password });
 
-  const user=await User.findOne({email,password});
-  console.log("User",user);
-  
-  if(!user) return res.render("login",{
-    error:"Invalid Usernme or password",
+  if (!user) {
+    return res.render("login", {
+      error: "Invalid Username or Password",
+    });
+  }
+
+  const token = setUser(user._id, {
+    name: user.name,
+    email: user.email,
   });
 
-  const sessionId=uuidv4();
-  setUser(sessionId,user);
-  res.cookie('uid',sessionId);
-  return  res.redirect("/");
+  res.cookie("uid", token);
 
-  return res.render("home");
+  return res.redirect("/");
 }
 
 module.exports = {
